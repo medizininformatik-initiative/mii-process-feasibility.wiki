@@ -1,22 +1,22 @@
-A distributed feasibility query runs based on the feasibility process. A feasibility query contains multiple criteria and returns one population count per organization. An organization (usually the Zentrale Antrags- und Registerstelle (ZARS)) requests a feasibility query to start off the process. Once started multiple organizations (usually Datenintegrationszentren (DIZ)) execute this query and report results back.
+A distributed feasibility query runs based on the feasibility process. A feasibility query contains multiple criteria and returns one population count per organization. An organization (usually the Health Research Portal (HRP), formerly Zentrale Antrags- und Registerstelle (ZARS)) requests a feasibility query to start off the process. Once started multiple organizations (usually Datenintegrationszentren (DIZ)) execute this query and report results back.
 
 ## High-Level Overview
 
 ![feasibility-process-01](https://github.com/user-attachments/assets/0850a55a-19f8-4f4c-9797-889e7d262467)
 
-As you can see in the figure above, the feasibility query process starts with a `request` message (1) that the ZARS or any other initiating organization sends to itself. By sending this message to the ZARS itself, the Business Process Engine (BPE) of the ZARS can be used to distribute the `execute` messages (2) to all DIZ'es in question. After receiving the `execute` messages, each DIZ will calculate the result and answer with a `result` message (3). The ZARS will accumulate the results and provide the requester with live updates.
+As you can see in the figure above, the feasibility query process starts with a `request` message (1) that the HRP or any other initiating organization sends to itself. By sending this message to the HRP itself, the Business Process Engine (BPE) of the HRP can be used to distribute the `execute` messages (2) to all DIZ'es in question. After receiving the `execute` messages, each DIZ will calculate the result and answer with a `result` message (3). The HRP will accumulate the results and provide the requester with live updates.
 
 ## Request and Execute Process in Detail
 
 ### Distribute Query
 
-Messages, queries and results are represented by FHIR resources. The following three figures show the entire FHIR resource flow. In contrast to the figure above, only one DIZ is represented, but both, the ZARS and the DIZ are divided into its individual components. On the ZARS side the components are the FHIR communication server and the BPE, were the DIZ contains an additional Blaze FHIR server.
+Messages, queries and results are represented by FHIR resources. The following three figures show the entire FHIR resource flow. In contrast to the figure above, only one DIZ is represented, but both, the HRP and the DIZ are divided into its individual components. On the HRP side the components are the FHIR communication server and the BPE, were the DIZ contains an additional Blaze FHIR server.
 
 ![feasibility-process-02](https://github.com/user-attachments/assets/77170c1d-cf78-4c3c-bfa7-658ab5fb6032)
 
-1. Like in the high-level overview, the process starts with the `request` message. Beside the FHIR [Task][1] resource for the message, two other FHIR resources will be sent to the ZARS FHIR server. The first one is the [Measure][2] resource specifying the population criteria that are defined in the second resource, the [Library][3]. All three resources are put into a transaction [Bundle][4] in order to create all together in one transaction.
+1. Like in the high-level overview, the process starts with the `request` message. Beside the FHIR [Task][1] resource for the message, two other FHIR resources will be sent to the HRP FHIR server. The first one is the [Measure][2] resource specifying the population criteria that are defined in the second resource, the [Library][3]. All three resources are put into a transaction [Bundle][4] in order to create all together in one transaction.
 
-2. After the ZARS FHIR server receives the resources, it notifies the ZARS BPE via websocket subscription by transmitting the Task resource. The incoming Task resource starts the `request` process that implements the query distribution to all appropriate DIZ'es.
+2. After the HRP FHIR server receives the resources, it notifies the HRP BPE via websocket subscription by transmitting the Task resource. The incoming Task resource starts the `request` process that implements the query distribution to all appropriate DIZ'es.
 
 3. To each DIZ, an `execute` message is sent via a Task resource.
 
@@ -28,15 +28,15 @@ This describes the execute process in case `CQL` is specified as an evaluation s
 
 ![feasibility-process-03](https://github.com/user-attachments/assets/764f35af-f52a-434f-a3ce-b67156f69391)
 
-5. In each DIZ, the `execute` process starts by fetching the Measure and Library resource created at the ZARS FHIR communication server. The resources have to be fetched by the BPE because only Task resources are sent actively between organizations and message payload is only fetched in case a process really needs it. FHIR search is used in order to fetch both resources in one HTTP request by searching for the Measure resource and including the referenced Library resource.
+5. In each DIZ, the `execute` process starts by fetching the Measure and Library resource created at the HRP FHIR communication server. The resources have to be fetched by the BPE because only Task resources are sent actively between organizations and message payload is only fetched in case a process really needs it. FHIR search is used in order to fetch both resources in one HTTP request by searching for the Measure resource and including the referenced Library resource.
 
 6. In the next step, the `execute` process stores the Measure and Library resources to the Blaze FHIR server in order to be able to execute the [$evaluate-measure][5] operation.
 
 7. The resulting [MeasureReport][6] resource is transferred back to the DIZ BPE.
 
-8. After receiving the MeasureReport, the DIZ BPE obfuscates the population count within it unless disabled. Subsequently, it stores the MeasureReport on the DIZ FHIR communication server in order to make it available for the ZARS.
+8. After receiving the MeasureReport, the DIZ BPE obfuscates the population count within it unless disabled. Subsequently, it stores the MeasureReport on the DIZ FHIR communication server in order to make it available for the HRP.
 
-9. In its last step, the `execute` process sends a `result` message to the ZARS. The `result` message references the MeasureReport, so that it can be retrieved by the ZARS.
+9. In its last step, the `execute` process sends a `result` message to the HRP. The `result` message references the MeasureReport, so that it can be retrieved by the HRP.
 
 ### Execute Query (Structured Query)
 
@@ -44,7 +44,7 @@ This describes the execute process in case `Structured Query` is specified as an
 
 ![feasibility-process-04](https://github.com/user-attachments/assets/0619b817-1c63-46da-8d8f-26d6b6a97131)
 
-5. In each DIZ, the `execute` process starts by checking the current request rate against the configured rate limit and rejects the current and all future requests when the rate limit is exceeded until the BPE is restarted. If the rate limit has not been exceeded the process continues by fetching the Measure and Library resource created at the ZARS FHIR communication server. The resources have to be fetched by the BPE because only Task resources are sent actively between organizations and message payload is only fetched in case a process really needs it. FHIR search is used in order to fetch both resources in one HTTP request by searching for the Measure resource and including the referenced Library resource.
+5. In each DIZ, the `execute` process starts by checking the current request rate against the configured rate limit and rejects the current and all future requests when the rate limit is exceeded until the BPE is restarted. If the rate limit has not been exceeded the process continues by fetching the Measure and Library resource created at the HRP FHIR communication server. The resources have to be fetched by the BPE because only Task resources are sent actively between organizations and message payload is only fetched in case a process really needs it. FHIR search is used in order to fetch both resources in one HTTP request by searching for the Measure resource and including the referenced Library resource.
 
 6. The DIZ BPE extracts the structured query from the Library resource and sends it to the Flare server.
 
@@ -54,19 +54,19 @@ This describes the execute process in case `Structured Query` is specified as an
 
 9. The DIZ Flare server sends back a single population count to the BPE.
 
-10. Since the DIZ Flare server does not respond with a FHIR resource the BPE creates a MeasureReport resource based on the population count and the resources it downloaded in `5.`. Additionally, it obfuscates the population count unless disabled. The DIZ BPE stores this MeasureReport on the DIZ FHIR communication server in order to make it available for the ZARS.
+10. Since the DIZ Flare server does not respond with a FHIR resource the BPE creates a MeasureReport resource based on the population count and the resources it downloaded in `5.`. Additionally, it obfuscates the population count unless disabled. The DIZ BPE stores this MeasureReport on the DIZ FHIR communication server in order to make it available for the HRP.
 
-11. In its last step, the `execute` process sends a `result` message to the ZARS. The `result` message references the MeasureReport, so that it can be retrieved by the ZARS.
+11. In its last step, the `execute` process sends a `result` message to the HRP. The `result` message references the MeasureReport, so that it can be retrieved by the HRP.
 
 ### Retrieve Results
 
 ![feasibility-process-05](https://github.com/user-attachments/assets/65c0e775-1d76-4a36-bc1b-ae210e9dd234)
 
-10. After arrival, the ZARS FHIR communication server will send the `result` Task resource to the ZARS BPE via websocket subscription. The incoming `result` message will use its correlation ID to match the original `request` process to continue.
+10. After arrival, the HRP FHIR communication server will send the `result` Task resource to the HRP BPE via websocket subscription. The incoming `result` message will use its correlation ID to match the original `request` process to continue.
 
 11. As part of this process, the MeasureReport resource is fetched from the DIZ.
 
-12. The fetched MeasureReport resource is stored immediately on the ZARS FHIR communication server together with the updated Task resource. The Task resource references the MeasureReport resource in its output parameter, in order to make it available to the initial requester.
+12. The fetched MeasureReport resource is stored immediately on the HRP FHIR communication server together with the updated Task resource. The Task resource references the MeasureReport resource in its output parameter, in order to make it available to the initial requester.
 
 ## Supported Query Types
 
