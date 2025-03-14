@@ -109,7 +109,8 @@ This version of the process is compatible with the following components:
 | Blaze     | `>= 0.12`             |
 | Flare     | `>= 1.0`              |
 
-**Note:** Flare got rewritten. Only the [new project][9] is supported.
+> [!NOTE]
+> Flare got rewritten. Only the [new project][9] is supported.
 
 [1]: <https://www.hl7.org/FHIR/task.html>
 [2]: <https://www.hl7.org/fhir/measure.html>
