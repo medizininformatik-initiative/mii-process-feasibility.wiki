@@ -37,4 +37,4 @@ Deploying the report process plugin to the DSF involves copying the process jar-
 
 ## Configuration 
 
-- The configuration of the report process is described [here](Process-Feasibility-Configuration-v1.0.x.x).
+- The configuration of the feasibility process is described [here](Process-Feasibility-Configuration-v1.0.x.x).
