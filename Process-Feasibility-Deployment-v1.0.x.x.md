@@ -22,14 +22,14 @@ Deploying the report process plugin to the DSF involves copying the process jar-
     
 - Modify the process exclude config in `/opt/bpe/docker-compose.yml`
     - **DIC:**
-    ```diff
+    ```yaml
            DEV_DSF_BPE_PROCESS_EXCLUDED: |
-    +        medizininformatik-initiativede_feasibilityRequest|1.0
+             medizininformatik-initiativede_feasibilityRequest|1.0
     ```
     - **HRP:**
-    ```diff
+    ```yaml
            DEV_DSF_BPE_PROCESS_EXCLUDED: |
-    +        medizininformatik-initiativede_feasibilityExecute|1.0
+             medizininformatik-initiativede_feasibilityExecute|1.0
     ```
 
     _Additional processes may be listed in your process exclude config._
