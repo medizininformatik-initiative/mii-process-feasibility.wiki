@@ -2,7 +2,7 @@ A distributed feasibility query runs based on the feasibility process. A feasibi
 
 ## High-Level Overview
 
-![feasibility-process-01](https://github.com/user-attachments/assets/0850a55a-19f8-4f4c-9797-889e7d262467)
+![feasibility-process-01](https://github.com/user-attachments/assets/b830b337-fd58-4049-8745-fb0dc10608da)
 
 As you can see in the figure above, the feasibility query process starts with a `request` message (1) that the HRP or any other initiating organization sends to itself. By sending this message to the HRP itself, the Business Process Engine (BPE) of the HRP can be used to distribute the `execute` messages (2) to all DIZ'es in question. After receiving the `execute` messages, each DIZ will calculate the result and answer with a `result` message (3). The HRP will accumulate the results and provide the requester with live updates.
 
@@ -10,13 +10,13 @@ As you can see in the figure above, the feasibility query process starts with a 
 
 ### Distribute Query
 
-Messages, queries and results are represented by FHIR resources. The following three figures show the entire FHIR resource flow. In contrast to the figure above, only one DIZ is represented, but both, the HRP and the DIZ are divided into its individual components. On the HRP side the components are the FHIR communication server and the BPE, were the DIZ contains an additional Blaze FHIR server.
+Messages, queries and results are represented by FHIR resources. The following three figures show the entire FHIR resource flow. In contrast to the figure above, only one DIZ is represented, but both, the HRP and the DIZ are divided into its individual components. On the HRP side the components are the FHIR communication server and the BPE, were the DIZ contains an additional CQL enabled FHIR data server.
 
-![feasibility-process-02](https://github.com/user-attachments/assets/77170c1d-cf78-4c3c-bfa7-658ab5fb6032)
+![feasibility-process-02](https://github.com/user-attachments/assets/9c4a0935-1325-4b43-9394-5e8c4b770096)
 
 1. Like in the high-level overview, the process starts with the `request` message. Beside the FHIR [Task][1] resource for the message, two other FHIR resources will be sent to the HRP FHIR server. The first one is the [Measure][2] resource specifying the population criteria that are defined in the second resource, the [Library][3]. All three resources are put into a transaction [Bundle][4] in order to create all together in one transaction.
 
-2. After the HRP FHIR server receives the resources, it notifies the HRP BPE via websocket subscription by transmitting the Task resource. The incoming Task resource starts the `request` process that implements the query distribution to all appropriate DIZ'es.
+2. After the HRP FHIR server receives the resources, it notifies the HRP BPE via websocket subscription by transmitting the Task resource. The incoming Task resource starts the `request` process that implements the query distribution to all appropriate DIZ's.
 
 3. To each DIZ, an `execute` message is sent via a Task resource.
 
@@ -26,11 +26,11 @@ Messages, queries and results are represented by FHIR resources. The following t
 
 This describes the execute process in case `CQL` is specified as an evaluation strategy.
 
-![feasibility-process-03](https://github.com/user-attachments/assets/764f35af-f52a-434f-a3ce-b67156f69391)
+![feasibility-process-03](https://github.com/user-attachments/assets/c611421d-6dfc-44af-b34b-90f397f82f48)
 
 5. In each DIZ, the `execute` process starts by fetching the Measure and Library resource created at the HRP FHIR communication server. The resources have to be fetched by the BPE because only Task resources are sent actively between organizations and message payload is only fetched in case a process really needs it. FHIR search is used in order to fetch both resources in one HTTP request by searching for the Measure resource and including the referenced Library resource.
 
-6. In the next step, the `execute` process stores the Measure and Library resources to the Blaze FHIR server in order to be able to execute the [$evaluate-measure][5] operation.
+6. In the next step, the `execute` process stores the Measure and Library resources to the CQL enabled FHIR data server in order to be able to execute the [$evaluate-measure][5] operation.
 
 7. The resulting [MeasureReport][6] resource is transferred back to the DIZ BPE.
 
@@ -42,7 +42,7 @@ This describes the execute process in case `CQL` is specified as an evaluation s
 
 This describes the execute process in case `Structured Query` is specified as an evaluation strategy.
 
-![feasibility-process-04](https://github.com/user-attachments/assets/0619b817-1c63-46da-8d8f-26d6b6a97131)
+![feasibility-process-04](https://github.com/user-attachments/assets/6ed66fff-1169-4ffd-990d-a27da48e0f1f)
 
 5. In each DIZ, the `execute` process starts by checking the current request rate against the configured rate limit and rejects the current and all future requests when the rate limit is exceeded until the BPE is restarted. If the rate limit has not been exceeded the process continues by fetching the Measure and Library resource created at the HRP FHIR communication server. The resources have to be fetched by the BPE because only Task resources are sent actively between organizations and message payload is only fetched in case a process really needs it. FHIR search is used in order to fetch both resources in one HTTP request by searching for the Measure resource and including the referenced Library resource.
 
@@ -60,7 +60,7 @@ This describes the execute process in case `Structured Query` is specified as an
 
 ### Retrieve Results
 
-![feasibility-process-05](https://github.com/user-attachments/assets/65c0e775-1d76-4a36-bc1b-ae210e9dd234)
+![feasibility-process-05](https://github.com/user-attachments/assets/8089c688-8e25-4e0d-9283-1c3bcd153929)
 
 10. After arrival, the HRP FHIR communication server will send the `result` Task resource to the HRP BPE via websocket subscription. The incoming `result` message will use its correlation ID to match the original `request` process to continue.
 
@@ -86,15 +86,13 @@ The process ensures obfuscation of a DIZ's real evaluation numbers by rounding t
 
 ## Request Process as BPMN Model
 
-![feasibilityRequest](https://github.com/user-attachments/assets/80f139fc-bdc9-4ad9-88bd-2829e2963fce)
-
+![feasibilityRequest](https://github.com/user-attachments/assets/8ac61dce-b199-4be4-8d22-d6036001ad64)
 
 In the [Business Process Model and Notation][7] (BPMN) model of the `request` process, the start message is the `request` message. After selecting the request targets (the DIZ'es), the `execute` messages are send in the next step. After that a subprocess is started for each target, which will wait for the `result` message to arrive. After the result message of each DIZ is stored immediately, the results are aggregated. After Subprocess the task resource is prepared for further evaluation.
 
 ## Execute Process as BPMN Model
 
-![feasibilityExecute](https://github.com/user-attachments/assets/10fcbf60-f37d-41a0-8c49-0b68fd456044)
-
+![feasibilityExecute](https://github.com/user-attachments/assets/168b1a86-a7b4-48f2-a0af-d42d6174b5ab)
 
 The BPMN model of the `execute` process is straightforward and already explained in detail above.
 
