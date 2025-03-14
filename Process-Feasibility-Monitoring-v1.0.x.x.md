@@ -1,6 +1,6 @@
 ## Monitoring Requests and Responses
 
-The debug logs, located in the bpe logs folder, contain information about the feasibility tasks executed at your site.
+For auditing the data sent FHIR store the feasibility process writes information to the local debug logs located in the bpe logs folder and contain information about the feasibility tasks executed at your **DIC** site.
 These include the url's of the Measure and MeasureReport resources along the execution time for evaluating a query
 against the data FHIR store and the result count of the MeasureReport sent back to the feasibility task requester.
 
