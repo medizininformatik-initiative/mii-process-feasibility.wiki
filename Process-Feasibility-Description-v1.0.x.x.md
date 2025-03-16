@@ -86,13 +86,13 @@ The process ensures obfuscation of a DIZ's real evaluation numbers by rounding t
 
 ## Request Process as BPMN Model
 
-![feasibilityRequest](https://github.com/user-attachments/assets/8ac61dce-b199-4be4-8d22-d6036001ad64)
+![feasibilityRequest](https://github.com/user-attachments/assets/5b7f0c19-079e-4f6d-8fe0-b78bc55ec05a)
 
 In the [Business Process Model and Notation][7] (BPMN) model of the `request` process, the start message is the `request` message. After selecting the request targets (the DIZ'es), the `execute` messages are send in the next step. After that a subprocess is started for each target, which will wait for the `result` message to arrive. After the result message of each DIZ is stored immediately, the results are aggregated. After Subprocess the task resource is prepared for further evaluation.
 
 ## Execute Process as BPMN Model
 
-![feasibilityExecute](https://github.com/user-attachments/assets/168b1a86-a7b4-48f2-a0af-d42d6174b5ab)
+![feasibilityExecute](https://github.com/user-attachments/assets/10101218-0b4c-4cd5-a468-700fec0559b6)
 
 The BPMN model of the `execute` process is straightforward and already explained in detail above.
 
