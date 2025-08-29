@@ -233,6 +233,15 @@
 - **Default:** `PT1H`
 
 
-## HRP Mandatory / as Needed
+## HRP Mandatory
 
-There are no mandatory or optional configuration parameters for the HRP.
+There are no mandatory configuration parameters for the HRP.
+
+## HRP as Needed
+
+### DE_MEDIZININFORMATIK_INITIATIVE_FEASIBILITY_DSF_PROCESS_TASK_REQUEST_TIMEOUT
+- **Property:** de.medizininformatik_initiative.feasibility_dsf_process.task.request.timeout
+- **Required:** No
+- **Processes:** medizininformatik-initiativede_feasibilityRequest
+- **Description:** The maximum allowed time duration between creation of the initial request task for the HRP and the start of the request process after which the task execution is skipped, given in ISO 8601 format
+- **Default:** `PT5M`
