@@ -7,17 +7,17 @@ Deploying the report process plugin to the DSF involves copying the process jar-
 
 ## Deployment
 
-- Add the [mii-process-feasibility-1.0.0.8.jar](https://github.com/medizininformatik-initiative/mii-process-feasibility/releases/download/v1.0.0.8/mii-process-feasibility-1.0.0.8.jar) to the DSF BPE folder `/opt/bpe/process`:
+- Add the [mii-process-feasibility-1.0.0.10.jar](https://github.com/medizininformatik-initiative/mii-process-feasibility/releases/download/v1.0.0.10/mii-process-feasibility-1.0.0.10.jar) to the DSF BPE folder `/opt/bpe/process`:
 
   ```
-   wget https://github.com/medizininformatik-initiative/mii-process-feasibility/releases/download/v1.0.0.8/mii-process-feasibility-1.0.0.8.jar
+   wget https://github.com/medizininformatik-initiative/mii-process-feasibility/releases/download/v1.0.0.10/mii-process-feasibility-1.0.0.10.jar
   ```
 
 - Make sure the process is readable by the bpe user or group, for example by executing:  
  
     ```
-    sudo chmod 440 mii-process-feasibility-1.0.0.8.jar
-    sudo chown root:bpe mii-process-feasibility-1.0.0.8.jar
+    sudo chmod 440 mii-process-feasibility-1.0.0.10.jar
+    sudo chown root:bpe mii-process-feasibility-1.0.0.10.jar
     ```
     
 - Modify the process exclude config in `/opt/bpe/docker-compose.yml`
